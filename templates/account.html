@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf %}{% set registering=action=='register' %}
+{% block content %}<h1>{{ '注册' if registering else '登录' }}</h1><form class="stack" method="post">{{ csrf() }}
+<label>用户名<input name="username" required autocomplete="username" maxlength="40"{% if registering %} pattern="[a-zA-Z0-9_]{3,40}" title="3–40 位字母、数字或下划线"{% endif %}></label>
+{% if registering %}<label>昵称<input name="nickname" maxlength="60" required></label>{% endif %}
+<label>密码<input type="password" name="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}" {% if registering %}minlength="8"{% endif %} maxlength="128" required></label>
+<button>{{ '创建账号' if registering else '登录' }}</button></form>{% endblock %}

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% from 'macros.html' import person %}{% block content %}<h1>影友</h1><ul>{% for p in people %}<li>{{ person(p) }} · @{{ p.username }}</li>{% else %}<li>还没有影友。</li>{% endfor %}</ul>{% endblock %}

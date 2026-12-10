@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf,list_link %}{% block content %}<h1>公开片单</h1><ul>{% for c in lists %}<li>{{ list_link(c) }} · {{ c.nickname }}<p>{{ c.description }}</p></li>{% else %}<li>还没有片单。</li>{% endfor %}</ul>
+{% if session.uid %}<section><h2>创建片单</h2><form class="stack" method="post">{{ csrf() }}<label>名称<input name="name" maxlength="100" required></label><label>简介<textarea name="description" maxlength="500"></textarea></label><button>创建</button></form></section>{% endif %}{% endblock %}

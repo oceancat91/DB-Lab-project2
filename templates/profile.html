@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% from 'macros.html' import person as link_person, action, movie_link, list_link, review_list %}
+{% block content %}<h1>{{ person.nickname }}</h1><small>@{{ person.username }} · {{ person.created_at.strftime('%Y-%m-%d') }} 加入</small>
+{% if session.uid and not own %}{% set following_them = session.uid in fans|map(attribute='id')|list %}{{ action(url_for('follow',uid=person.id,action='unfollow' if following_them else 'follow'),'取消关注' if following_them else '关注') }}{% endif %}
+<section><h2>关注与粉丝</h2><p>关注 · {% for p in following %}{{ link_person(p) }} {% else %}暂无{% endfor %}</p><p>粉丝 · {% for p in fans %}{{ link_person(p) }} {% else %}暂无{% endfor %}</p></section>
+{% if own %}<section><h2>我的标记</h2><ul>{% for m in marks %}<li>{{ m.state }} · {{ movie_link(m.id,m.title) }}</li>{% else %}<li>暂无标记。</li>{% endfor %}</ul></section>{% endif %}
+<section><h2>评分与短评</h2>{{ review_list(reviews) }}</section><section><h2>片单</h2><ul>{% for c in lists %}<li>{{ list_link(c) }}</li>{% else %}<li>暂无片单。</li>{% endfor %}</ul></section>{% endblock %}

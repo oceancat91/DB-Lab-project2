@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from 'macros.html' import movie_link %}
+{% block title %}{{ '高分榜' if ranked else '电影目录' }} · 新豆瓣{% endblock %}
+{% block content %}<h1>{{ '高分榜' if ranked else '电影目录' }}</h1>
+<form class="filters" method="get">{% if ranked %}<input type="hidden" name="sort" value="rank">{% endif %}
+<label>片名<input name="q" value="{{ q }}" type="search" placeholder="搜索电影"></label><label>类型<select name="tag"><option value="">全部类型</option>{% for t in tags %}<option {% if t.name==tag %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></label><button>筛选</button></form>
+<div class="cards">{% for m in movies %}<article><small>{{ m.release_year }} · {{ m.tags|join(' / ') }}</small><h2>{{ movie_link(m.id,m.title) }}</h2><p>{{ m.directors }}</p><p class="score">{% if m.votes %}本站 {{ m.average }} / 5 · {{ m.votes }} 人{% else %}本站暂无评分{% endif %}</p><small>豆瓣快照 {{ m.source_score }} / 10</small></article>
+{% else %}<p>{{ '暂无符合条件的本站评分。' if ranked else '未找到符合条件的影片。' }}</p>{% endfor %}</div>{% endblock %}

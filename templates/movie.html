@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from 'macros.html' import csrf, action %}
+{% block title %}{{ movie.title }} · 新豆瓣{% endblock %}
+{% block content %}
+<small>{{ movie.release_year }} · {% for t in tags %}<a href="{{ url_for('catalog',tag=t.name) }}">{{ t.name }}</a> {% endfor %}</small>
+<h1>{{ movie.title }}</h1><p>导演　{{ movie.directors }}</p><p>{{ movie.synopsis }}</p>
+<p><a href="{{ movie.source_url }}">豆瓣条目</a> · 快照 {{ movie.source_score }} / 10</p>
+<section><h2>本站评分</h2><p class="score">{{ movie.average if movie.votes else '暂无评分' }}{% if movie.votes %} / 5{% endif %} · {{ movie.votes }} 人评分</p>
+{% for i in range(5,0,-1) %}<div class="bar"><span>{{ i }} 星</span><meter min="0" max="{{ movie.votes or 1 }}" value="{{ movie['star' ~ i] }}"></meter><span>{{ movie['star' ~ i] }} 人</span></div>{% endfor %}</section>
+{% if session.uid %}<section><h2>我的观影记录</h2><form class="filters" method="post" action="{{ url_for('set_mark',mid=movie.id) }}">{{ csrf() }}<label>观看状态<select name="state"><option value="">未标记</option>{% for s in ['想看','在看','看过'] %}<option {% if mark and mark.state==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label><button>保存标记</button></form>
+<form class="stack" method="post" action="{{ url_for('review',mid=movie.id,action='edit' if mine else 'create') }}">{{ csrf() }}<label>星级<select name="stars" required><option value="">请选择</option>{% for i in range(1,6) %}<option value="{{ i }}" {% if mine and mine.stars==i %}selected{% endif %}>{{ i }} 星</option>{% endfor %}</select></label>
+<label>短评（选填）<textarea name="body" maxlength="500">{{ mine.body if mine else '' }}</textarea></label><button>{{ '保存修改' if mine else '发表评分' }}</button></form>{% if mine %}{{ action(url_for('review',mid=movie.id,action='delete'),'删除我的评分与短评') }}{% endif %}</section>
+<section><h2>收录到片单</h2>{% if lists %}
+{% for c in lists %}<form class="filters" method="post" action="{{ url_for('change_list',cid=c.id,action='add') }}">{{ csrf() }}<input type="hidden" name="movie_id" value="{{ movie.id }}"><label>{{ c.name }} · 推荐语<input name="note" maxlength="300"></label><button>加入片单</button></form>{% endfor %}{% else %}<a href="/lists">创建片单</a>{% endif %}</section>
+{% else %}<p><a href="/account/login">登录</a>后可标记、评分或收藏到片单。</p>{% endif %}
+<section><h2>影友短评</h2><ul>{% for r in reviews if r.body %}<li><a href="{{ url_for('profile',uid=r.user_id) }}">{{ r.nickname }}</a> · {{ r.stars }} 星<p>{{ r.body }}</p><small>有用 {{ r.likes }}</small>
+{% if session.uid and session.uid!=r.user_id %}{{ action(url_for('like',rid=r.id,action='unlike' if r.liked else 'like'),'取消点赞' if r.liked else '有用') }}{% endif %}</li>{% else %}<li>还没有本站短评。</li>{% endfor %}</ul></section>
+<section><h2>豆瓣短评节选</h2><ul>{% for c in excerpts %}<li>{{ c.excerpt }} <a href="{{ c.fetched_url }}">来源</a></li>{% endfor %}</ul></section>{% endblock %}
