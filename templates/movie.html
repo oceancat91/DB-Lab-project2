@@ -1,8 +1,15 @@
 {% extends 'base.html' %}{% from 'macros.html' import csrf, action %}
+{% from 'film_art.html' import artwork %}
 {% block title %}{{ movie.title }} · 新豆瓣{% endblock %}
 {% block content %}
-<small>{{ movie.release_year }} · {% for t in tags %}<a href="{{ url_for('catalog',tag=t.name) }}">{{ t.name }}</a> {% endfor %}</small>
-<h1>{{ movie.title }}</h1><p>导演　{{ movie.directors }}</p><p>{{ movie.synopsis }}</p>
+<div class="detail-poster">
+  {{ artwork(movie.id, true) }}
+  <div class="detail-copy"><h1>{{ movie.title }}</h1><p>{{ movie.release_year }} · {{ movie.directors }} 导演</p></div>
+</div>
+<nav class="detail-genres" aria-label="相关类型">
+  {% for t in tags %}<a href="{{ url_for('catalog',tag=t.name) }}">{{ t.name }}</a>{% endfor %}
+</nav>
+<p>{{ movie.synopsis }}</p>
 <p><a href="{{ movie.source_url }}">豆瓣条目</a> · 快照 {{ movie.source_score }} / 10</p>
 <section><h2>本站评分</h2><p class="score">{{ movie.average if movie.votes else '暂无评分' }}{% if movie.votes %} / 5{% endif %} · {{ movie.votes }} 人评分</p>
 {% for i in range(5,0,-1) %}<div class="bar"><span>{{ i }} 星</span><meter min="0" max="{{ movie.votes or 1 }}" value="{{ movie['star' ~ i] }}"></meter><span>{{ movie['star' ~ i] }} 人</span></div>{% endfor %}</section>

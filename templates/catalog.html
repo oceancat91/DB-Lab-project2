@@ -1,7 +1,73 @@
-{% extends 'base.html' %}{% from 'macros.html' import movie_link %}
-{% block title %}{{ '高分榜' if ranked else '电影目录' }} · 新豆瓣{% endblock %}
-{% block content %}<h1>{{ '高分榜' if ranked else '电影目录' }}</h1>
-<form class="filters" method="get">{% if ranked %}<input type="hidden" name="sort" value="rank">{% endif %}
-<label>片名<input name="q" value="{{ q }}" type="search" placeholder="搜索电影"></label><label>类型<select name="tag"><option value="">全部类型</option>{% for t in tags %}<option {% if t.name==tag %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></label><button>筛选</button></form>
-<div class="cards">{% for m in movies %}<article><small>{{ m.release_year }} · {{ m.tags|join(' / ') }}</small><h2>{{ movie_link(m.id,m.title) }}</h2><p>{{ m.directors }}</p><p class="score">{% if m.votes %}本站 {{ m.average }} / 5 · {{ m.votes }} 人{% else %}本站暂无评分{% endif %}</p><small>豆瓣快照 {{ m.source_score }} / 10</small></article>
-{% else %}<p>{{ '暂无符合条件的本站评分。' if ranked else '未找到符合条件的影片。' }}</p>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% from 'film_art.html' import artwork %}
+{% block title %}{{ '高分榜' if ranked else '发现电影' }} · 新豆瓣{% endblock %}
+
+{% macro catalog_url(genre='', mode=false) -%}
+  {{ url_for('catalog', q=q or none, tag=genre or none, sort='rank' if mode else none) }}
+{%- endmacro %}
+
+{% block content %}
+{% if not (ranked or q or tag) and movies %}
+<section class="spotlight" aria-label="精选电影">
+  {% for m in movies[:3] %}
+    <a class="feature {{ 'lead' if loop.first else 'support' }}" href="{{ url_for('movie',mid=m.id) }}">
+      {{ artwork(m.id, loop.first) }}
+      {% if loop.first %}
+        <span class="feature-label"><span aria-hidden="true">✦</span> 本期主推</span>
+      {% endif %}
+      <div class="feature-copy">
+        <h2>{{ m.title }}</h2>
+        <span>{{ m.release_year }}<i></i>{{ m.directors }} 导演</span>
+      </div>
+      <span class="open-film" aria-hidden="true">↗</span>
+    </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="library" aria-labelledby="library-title">
+  <div class="section-heading">
+    <h1 id="library-title">{{ '高分榜' if ranked else ('搜索结果' if q else '电影片库') }}</h1>
+    <span class="result-count">{{ movies|length }} 部影片</span>
+    <div class="view-switch" aria-label="片库排序">
+      <a href="{{ catalog_url(tag, false) }}" {% if not ranked %}aria-current="true"{% endif %}>按年代</a>
+      <a href="{{ catalog_url(tag, true) }}" {% if ranked %}aria-current="true"{% endif %}>按评分</a>
+    </div>
+  </div>
+  <nav class="genre-nav" aria-label="按类型筛选">
+    <a href="{{ catalog_url('', ranked) }}" {% if not tag %}aria-current="true"{% endif %}>全部类型</a>
+    {% for t in tags %}
+      <a href="{{ catalog_url(t.name, ranked) }}" {% if t.name == tag %}aria-current="true"{% endif %}>{{ t.name }}</a>
+    {% endfor %}
+  </nav>
+  {% if q %}
+    <p class="query-summary">关键词「{{ q }}」 <a href="{{ url_for('catalog',tag=tag or none,sort='rank' if ranked else none) }}">清除搜索</a></p>
+  {% endif %}
+  {% if movies %}
+    <div class="film-grid">
+      {% for m in movies %}
+      <article class="film-card">
+        <a class="film-link" href="{{ url_for('movie',mid=m.id) }}">
+          <div class="cover">{{ artwork(m.id) }}</div>
+          <div class="card-copy">
+            <h2>{% if ranked %}<span class="rank-number">{{ loop.index }}.</span> {% endif %}{{ m.title }}</h2>
+            <p class="byline">{{ m.release_year }} · {{ m.directors }}</p>
+            <p class="genres">{{ m.tags|join(' / ') }}</p>
+            <div class="rating-line"><span class="rating-star" aria-hidden="true">★</span>
+              {% if ranked %}<strong>{{ m.average }}</strong><span>本站 / 5</span>
+              {% else %}<strong>{{ m.source_score }}</strong><span>豆瓣 / 10</span>{% endif %}
+            </div>
+            <small>{% if ranked %}{{ m.votes }} 人评分{% elif m.votes %}本站 {{ m.average }} / 5 · {{ m.votes }} 人{% else %}本站暂无评分{% endif %}</small>
+          </div>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>{{ '暂无符合条件的本站评分' if ranked else '未找到符合条件的电影' }}</h2>
+      <a href="/">浏览全部电影</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

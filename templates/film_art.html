@@ -1,0 +1,13 @@
+{% set artworks = {
+  1291543: 'kung-fu',
+  1307914: 'infernal-affairs',
+  1418019: 'monkey-king'
+} %}
+{% macro artwork(id, priority=false) %}
+  {% if id in artworks %}
+    <img class="film-art" src="{{ url_for('static', filename='art/' ~ artworks[id] ~ '.webp') }}"
+         alt="" width="1440" height="720" decoding="async" {% if priority %}fetchpriority="high"{% endif %}>
+  {% else %}
+    <span class="art-fallback" aria-hidden="true"></span>
+  {% endif %}
+{% endmacro %}

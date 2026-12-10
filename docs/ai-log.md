@@ -6,7 +6,7 @@
 
 > 阅读大作业二的md文件，设计workflow；参考这份agents文件，为项目设计实验行为规范；结束后用README阐述该项目。实验过程应该严格按照workflow和agent文件执行。[http://github.com/oceancat91/DB-Lab-project2](http://github.com/oceancat91/DB-Lab-project2) 实验完成后将相关文件整理并push到该仓库中
 
-本次只有上述一条用户任务提示。下面按该提示实际产生的工作记录结果和修改。
+首次交付使用上述任务提示。下面按该提示实际产生的工作记录结果和修改。
 
 |阶段|Codex 生成或执行的内容|实际修订与依据|
 |---|---|---|
@@ -19,3 +19,13 @@
 ## 作者归属与本人复核
 
 用户确定了作业、参考规范和交付位置。实现、SQL、自动测试和本次修订由 Codex 完成。此次交互没有学生本人设计表结构、修改代码或口头答辩的记录。学生可在提交课程平台前运行测试，亲自解释为何 mark 与 review 分开、两个联合唯一键如何阻止重复行为、零票时为何 AVG 为空，以及导入失败时如何保持一致；本人实际调整之处可据实补记。
+
+## 前端改版
+
+用户追加提示：“前端页面 http://127.0.0.1:5052/ 优化，现在太单调且丑了（可以学习bilibili的主页UI设计）”。
+
+Codex 调整了发现页、公共导航与电影详情页。内置 ImageGen 按以下提示生成三幅主题插画，导出为本地 WebP。页面展示的信息仍取自 PostgreSQL。插画是本项目的视觉创作。
+
+- [kung-fu.webp](../static/art/kung-fu.webp) — Use case: illustration-story. A high-end original screenprinted Hong Kong martial arts cinema illustration for a wide web hero, landscape 2:1. Dynamic wide-angle view up into a densely layered 1940s Shanghai tenement courtyard. One airborne martial artist, flowing pale ivory shirt and black trousers, dramatically foreshortened flying kick on the RIGHT half, big swing of coat as he leaps. Rich golden-orange sunlit facades and red shop awnings, laundry between buildings, slashes of indigo ink and warm vermilion motion streaks. Bold graphic graphic-novel linework, meticulously drawn architecture, slightly distressed halftone lithography and tactile paper grain, striking film-festival key art. Cinematic cropping, warm detailed luminous action on the right, left lower area in deep ink shade for later typography. Bleed to edges. No letters, lettering, text, credits, logos, watermark or borders. Not an official poster.
+- [infernal-affairs.webp](../static/art/infernal-affairs.webp) — Use case: illustration-story. Wide landscape 2:1 original editorial noir screenprint illustration, Hong Kong police thriller. Two anonymous men in dark suits on opposite sides of a Hong Kong high-rise rooftop in profile, distant dense teal and cyan city skyscrapers, slanted rain and cool haze, one edge catching gold light, crisp moody cyan, cobalt and ink-black color separation. Men positioned toward right, powerful angular composition, tactile grain and hand-inked lithograph shading. Full bleed, evocative stillness, cinematic not cartoon. No text, words, letters, numbers, border, official film still, logo or watermark.
+- [monkey-king.webp](../static/art/monkey-king.webp) — Use case: illustration-story. An original wide landscape 2:1 1960s Chinese cel-animation-inspired gouache illustration for a cinema editorial. The Monkey King leaps dynamically with his long golden staff and two sweeping red scarf tails over striking scalloped turquoise heavenly-palace clouds, against a rich coral vermilion and rose sky with stylized gold temple roofs in the lower corners. Hero on right, traditional Chinese opera face paint and yellow tunic, exquisitely crisp irregular brushwork, flat luminous mineral pigments, screenprint paper grain, swirling handpainted shapes. A bold joyous composition, full bleed, no writing, words, Chinese characters, logos, border or watermark.
